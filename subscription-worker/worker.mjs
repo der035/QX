@@ -8,9 +8,16 @@ async function sameToken(a,b) {
 }
 const mirror = {"\/loon\/Manga\/Manga.plugin":"https://raw.githubusercontent.com/der035/Loon-/main/Manga/Manga.plugin"};
 const profiles = {
- "/private/qx/lingling.conf":["qx/lingling.conf","QX_TOKEN"],
- "/private/loon/albert.lcf":["loon/albert.lcf","LOON_TOKEN"]
+ "/private/lingling/qx/profile.conf":["LINGLING_PROFILES","qx/profile.conf","LINGLING_QX_TOKEN"],
+ "/private/lingling/qx/nodes.txt":["LINGLING_PROFILES","qx/nodes.txt","LINGLING_QX_TOKEN"],
+ "/private/lingling/loon/profile.lcf":["LINGLING_PROFILES","loon/profile.lcf","LINGLING_LOON_TOKEN"],
+ "/private/lingling/loon/nodes.txt":["LINGLING_PROFILES","loon/nodes.txt","LINGLING_LOON_TOKEN"],
+ "/private/albert/qx/profile.conf":["ALBERT_PROFILES","qx/profile.conf","ALBERT_QX_TOKEN"],
+ "/private/albert/qx/nodes.txt":["ALBERT_PROFILES","qx/nodes.txt","ALBERT_QX_TOKEN"],
+ "/private/albert/loon/profile.lcf":["ALBERT_PROFILES","loon/profile.lcf","ALBERT_LOON_TOKEN"],
+ "/private/albert/loon/nodes.txt":["ALBERT_PROFILES","loon/nodes.txt","ALBERT_LOON_TOKEN"]
 };
+const tokenNames = [...new Set(Object.values(profiles).map(p=>p[2]))];
 export default {async fetch(request,env={}) {
  const u=new URL(request.url);
  if(!["GET","HEAD"].includes(request.method))return reply("Method not allowed",405,true);
@@ -18,10 +25,12 @@ export default {async fetch(request,env={}) {
  if(u.pathname==="/qx/chatgpt.list")return reply(domains.map(d=>"host-suffix, "+d+", openAI").concat("host, challenges.cloudflare.com, openAI").join("\n")+"\n");
  if(u.pathname==="/loon/chatgpt.list")return reply(domains.map(d=>"DOMAIN-SUFFIX,"+d).concat("DOMAIN,challenges.cloudflare.com").join("\n")+"\n");
  if(Object.hasOwn(profiles,u.pathname)){
-  const [key,tokenName] = profiles[u.pathname]; 
-  if(!await sameToken(u.searchParams.get("t"),env[tokenName]))return reply("Not found",404,true);
-  if(!env.PROFILES)return reply("Not found",404,true);
-  const data=await env.PROFILES.get(key);
+  const [binding,key,tokenName] = profiles[u.pathname];
+  const expected=env[tokenName];
+  if(!await sameToken(u.searchParams.get("t"),expected))return reply("Not found",404,true);
+  if(tokenNames.some(n=>n!==tokenName&&env[n]===expected))return reply("Not found",404,true);
+  if(!env[binding])return reply("Not found",404,true);
+  const data=await env[binding].get(key);
   return data===null?reply("Not found",404,true):reply(request.method==="HEAD"?null:data,200,true);
  }
  if(Object.hasOwn(mirror,u.pathname)){
