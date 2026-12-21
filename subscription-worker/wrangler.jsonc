@@ -5,5 +5,12 @@
   "workers_dev": true,
   "observability": {
     "enabled": false
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LINGLING_PROFILES",
+      "id": "6ee2e25949594a01aea1cb41c639cac4"
+    }
+  ],
+  "keep_vars": true
 }
