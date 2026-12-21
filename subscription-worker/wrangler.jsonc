@@ -10,6 +10,10 @@
     {
       "binding": "LINGLING_PROFILES",
       "id": "6ee2e25949594a01aea1cb41c639cac4"
+    },
+    {
+      "binding": "ALBERT_PROFILES",
+      "id": "a6f72c9322834bf49d647b987bac9c44"
     }
   ],
   "keep_vars": true
